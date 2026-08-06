@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from free_claude_code.core.anthropic import scale_client_token_count
 from free_claude_code.core.anthropic.models import MessagesRequest
 from free_claude_code.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
 from free_claude_code.providers.admission import ProviderAdmissionController
@@ -48,8 +49,12 @@ class DeepSeekProvider(OpenAIChatProvider):
         usage_fields: dict[str, int] = {}
         cache_hit_tokens = usage_int(usage_info, "prompt_cache_hit_tokens")
         if cache_hit_tokens is not None:
-            usage_fields["cache_read_input_tokens"] = cache_hit_tokens
+            usage_fields["cache_read_input_tokens"] = scale_client_token_count(
+                cache_hit_tokens
+            )
         cache_miss_tokens = usage_int(usage_info, "prompt_cache_miss_tokens")
         if cache_miss_tokens is not None:
-            usage_fields["cache_creation_input_tokens"] = cache_miss_tokens
+            usage_fields["cache_creation_input_tokens"] = scale_client_token_count(
+                cache_miss_tokens
+            )
         return usage_fields

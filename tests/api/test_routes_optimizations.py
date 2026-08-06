@@ -132,7 +132,7 @@ def test_count_tokens_endpoint(client):
         response = client.post("/v1/messages/count_tokens", json=payload)
 
     assert response.status_code == 200
-    assert response.json()["input_tokens"] == 5
+    assert response.json()["input_tokens"] == 1
 
 
 def test_count_tokens_error_returns_500(client):

@@ -47,7 +47,7 @@ from .streaming import (
     map_stop_reason,
 )
 from .thinking import ContentChunk, ContentType, ThinkTagParser
-from .tokens import get_token_count
+from .tokens import get_token_count, scale_client_token_count
 from .tools import HeuristicToolParser
 from .utils import set_if_not_none
 
@@ -97,6 +97,7 @@ __all__ = [
     "get_token_count",
     "is_synthetic_openai_tool_turn_boundary",
     "map_stop_reason",
+    "scale_client_token_count",
     "serialize_tool_result_content",
     "set_if_not_none",
 ]

@@ -17,6 +17,7 @@ from free_claude_code.core.anthropic import (
     HeuristicToolParser,
     OpenAIToolNameCodec,
     ThinkTagParser,
+    scale_client_token_count,
 )
 from free_claude_code.core.anthropic.models import MessagesRequest
 from free_claude_code.core.anthropic.streaming import (
@@ -759,7 +760,9 @@ class _OpenAIChatStreamRunner:
                 provider_input - self._input_tokens,
             )
         input_tokens = (
-            provider_input if provider_input is not None else self._input_tokens
+            scale_client_token_count(provider_input)
+            if provider_input is not None
+            else self._input_tokens
         )
         trace_event(
             stage="provider",

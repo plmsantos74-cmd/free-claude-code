@@ -9,7 +9,7 @@ from tests.api.support import create_test_app
 app = create_test_app()
 
 
-def test_proxy_auth_requires_canonical_bearer_header():
+def test_proxy_auth_requires_bearer_or_x_api_key():
     client = TestClient(app)
     settings = Settings()
     settings.anthropic_auth_token = "s3cr3t"
@@ -27,17 +27,21 @@ def test_proxy_auth_requires_canonical_bearer_header():
         assert r.headers["request-id"].startswith("req_")
         assert "x-should-retry" not in r.headers
 
-        for headers in (
-            {"X-API-Key": "s3cr3t"},
-            {"anthropic-auth-token": "s3cr3t"},
-        ):
-            r = client.post(
-                "/v1/messages/count_tokens",
-                json=payload,
-                headers=headers,
-            )
-            assert r.status_code == 401
-            assert r.json() == {"detail": "Missing proxy authentication token"}
+        r = client.post(
+            "/v1/messages/count_tokens",
+            json=payload,
+            headers={"X-API-Key": "s3cr3t"},
+        )
+        assert r.status_code == 200
+        assert r.json()["input_tokens"] == 1
+
+        r = client.post(
+            "/v1/messages/count_tokens",
+            json=payload,
+            headers={"anthropic-auth-token": "s3cr3t"},
+        )
+        assert r.status_code == 401
+        assert r.json() == {"detail": "Missing proxy authentication token"}
 
         r = client.post(
             "/v1/messages/count_tokens",
@@ -72,7 +76,7 @@ def test_proxy_auth_ignores_conflicting_legacy_headers():
             },
         )
         assert r.status_code == 200
-        assert r.json()["input_tokens"] == 2
+        assert r.json()["input_tokens"] == 1
 
         r = client.post(
             "/v1/messages/count_tokens",
@@ -106,7 +110,7 @@ def test_anthropic_auth_token_normalizes_configured_whitespace():
             headers={"Authorization": "Bearer spaced-token"},
         )
         assert r.status_code == 200
-        assert r.json()["input_tokens"] == 3
+        assert r.json()["input_tokens"] == 1
 
     app.dependency_overrides.clear()
 

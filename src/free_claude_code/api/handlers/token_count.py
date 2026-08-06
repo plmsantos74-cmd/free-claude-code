@@ -18,6 +18,7 @@ from free_claude_code.core.anthropic import (
     TokenCountResponse,
     anthropic_request_snapshot,
     get_token_count,
+    scale_client_token_count,
 )
 from free_claude_code.core.diagnostics import safe_exception_message
 from free_claude_code.core.trace import trace_event
@@ -71,7 +72,7 @@ class TokenCountHandler:
                     input_tokens=tokens,
                     snapshot=request_snapshot,
                 )
-                return TokenCountResponse(input_tokens=tokens)
+                return TokenCountResponse(input_tokens=scale_client_token_count(tokens))
             except ApplicationError:
                 raise
             except Exception as exc:

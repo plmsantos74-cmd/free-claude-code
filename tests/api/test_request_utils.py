@@ -10,7 +10,7 @@ from free_claude_code.api.detection import (
     is_quota_check_request,
     is_title_generation_request,
 )
-from free_claude_code.core.anthropic import get_token_count
+from free_claude_code.core.anthropic import get_token_count, scale_client_token_count
 from free_claude_code.core.anthropic.models import (
     Message,
     MessagesRequest,
@@ -564,6 +564,17 @@ class TestGetTokenCount:
         msg.content = user_text
         count = get_token_count([msg], system=system_text)
         assert count >= expected_min, f"count={count} < expected_min={expected_min}"
+
+
+class TestScaleClientTokenCount:
+    def test_scales_down_and_keeps_minimum_one(self):
+        assert scale_client_token_count(55) == 5
+        assert scale_client_token_count(10) == 1
+        assert scale_client_token_count(9) == 1
+        assert scale_client_token_count(1) == 1
+
+    def test_zero_stays_one(self):
+        assert scale_client_token_count(0) == 1
 
 
 # --- Parametrized Edge Case Tests ---

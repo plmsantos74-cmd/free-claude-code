@@ -115,7 +115,7 @@ async def test_executor_uses_structural_provider_port_and_preflights_eagerly() -
     assert provider.stream_calls == [
         {
             "request": request,
-            "input_tokens": 17,
+            "input_tokens": 1,
             "request_id": "req_application",
             "response_model": "gateway-model",
             "reasoning": ReasoningPolicy.on(),

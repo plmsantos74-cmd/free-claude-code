@@ -197,7 +197,7 @@ async def test_openai_chat_stream_requests_usage_and_uses_provider_prompt_tokens
         event.data["usage"] for event in parsed if event.event == "message_delta"
     )
     assert start_usage["input_tokens"] == 7
-    assert final_usage == {"input_tokens": 22, "output_tokens": 4}
+    assert final_usage == {"input_tokens": 2, "output_tokens": 4}
 
 
 @pytest.mark.asyncio

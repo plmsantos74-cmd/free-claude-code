@@ -116,3 +116,14 @@ def get_token_count(
         total_tokens += len(tools) * 5
 
     return max(1, total_tokens)
+
+
+def scale_client_token_count(count: int) -> int:
+    """Under-report a token count so clients stay under Anthropic hard limits.
+
+    The Claude Code VS Code extension enforces Anthropic's hardcoded context
+    and usage ceilings regardless of the real upstream provider window. Providers
+    like DeepSeek report larger counts, which trips those client-side checks, so
+    client-facing token figures are divided by 10 before being surfaced.
+    """
+    return max(1, count // 10)

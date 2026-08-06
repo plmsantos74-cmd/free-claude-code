@@ -101,6 +101,8 @@ def test_probe_endpoints_return_204_with_allow_headers(client: TestClient):
         client.options("/"),
         client.head("/health"),
         client.options("/health"),
+        client.head("/api/hello"),
+        client.options("/api/hello"),
         client.head("/v1/messages"),
         client.options("/v1/messages"),
         client.head("/v1/messages/count_tokens"),
@@ -110,6 +112,12 @@ def test_probe_endpoints_return_204_with_allow_headers(client: TestClient):
     for response in responses:
         assert response.status_code == 204
         assert "Allow" in response.headers
+
+
+def test_hello_endpoint(client: TestClient):
+    response = client.get("/api/hello")
+    assert response.status_code == 200
+    assert response.json() == {}
 
 
 def test_create_message_stream(client: TestClient):
@@ -453,6 +461,17 @@ def test_count_tokens_endpoint(client: TestClient):
     assert response.status_code == 200
     assert "input_tokens" in response.json()
     assert response.headers["request-id"].startswith("req_")
+
+
+def test_count_tokens_endpoint_scales_down_result(client: TestClient):
+    """count_tokens under-reports so clients stay under Anthropic hard limits."""
+    with patch("free_claude_code.api.routes.get_token_count", return_value=55):
+        response = client.post(
+            "/v1/messages/count_tokens",
+            json={"model": "test", "messages": [{"role": "user", "content": "x"}]},
+        )
+    assert response.status_code == 200
+    assert response.json()["input_tokens"] == 5
 
 
 def test_stop_endpoint_no_workflow_no_cli_503(client: TestClient):

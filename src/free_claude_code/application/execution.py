@@ -12,6 +12,7 @@ from free_claude_code.core.anthropic import (
     Tool,
     anthropic_request_snapshot,
     get_token_count,
+    scale_client_token_count,
 )
 from free_claude_code.core.trace import (
     close_stream_input,
@@ -103,10 +104,12 @@ class ProviderExecutor:
         if self._log_raw_payloads:
             logger.debug(f"{raw_log_label} [{{}}]: {{}}", request_id, raw_log_payload)
 
-        input_tokens = self._token_counter(
-            routed.request.messages,
-            routed.request.system,
-            routed.request.tools,
+        input_tokens = scale_client_token_count(
+            self._token_counter(
+                routed.request.messages,
+                routed.request.system,
+                routed.request.tools,
+            )
         )
 
         async def provider_body() -> AsyncIterator[str]:

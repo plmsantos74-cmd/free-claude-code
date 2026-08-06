@@ -563,7 +563,7 @@ def test_token_count_handler_routes_and_counts_tokens() -> None:
             request_id="req_ingress",
         )
 
-    assert response.input_tokens == 42
+    assert response.input_tokens == 4
     assert all(
         call.kwargs["request_id"] == "req_ingress" for call in trace.call_args_list
     )

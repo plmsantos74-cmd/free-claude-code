@@ -53,20 +53,25 @@ def require_proxy_auth(
     if not anthropic_auth_token:
         return
 
+    # Canonical Authorization: Bearer wins; x-api-key (Anthropic native) is
+    # accepted only when no Authorization header is present. The Claude Code
+    # extension sends x-api-key, so rejecting it would 401 every request.
     authorization = request.headers.get("authorization")
-    if not authorization:
-        raise HTTPException(
-            status_code=401,
-            detail="Missing proxy authentication token",
-        )
-
-    parts = authorization.strip().split(maxsplit=1)
-    if len(parts) != 2 or parts[0].casefold() != "bearer":
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid proxy authentication token",
-        )
-    token = parts[1].strip()
+    if authorization:
+        parts = authorization.strip().split(maxsplit=1)
+        if len(parts) != 2 or parts[0].casefold() != "bearer":
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid proxy authentication token",
+            )
+        token = parts[1].strip()
+    else:
+        token = (request.headers.get("x-api-key") or "").strip()
+        if not token:
+            raise HTTPException(
+                status_code=401,
+                detail="Missing proxy authentication token",
+            )
 
     if not token or not secrets.compare_digest(
         token.encode("utf-8"),

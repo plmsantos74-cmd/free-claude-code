@@ -909,10 +909,10 @@ async def test_stream_uses_chat_completions_and_maps_cache_usage(deepseek_provid
         event.data["usage"] for event in parsed if event.event == "message_delta"
     )
     assert usage == {
-        "input_tokens": 30,
+        "input_tokens": 3,
         "output_tokens": 3,
-        "cache_read_input_tokens": 10,
-        "cache_creation_input_tokens": 20,
+        "cache_read_input_tokens": 1,
+        "cache_creation_input_tokens": 2,
     }
 
 

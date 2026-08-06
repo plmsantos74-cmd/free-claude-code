@@ -159,6 +159,16 @@ async def probe_count_tokens(_auth=Depends(require_proxy_auth)):
     return _probe_response("POST, HEAD, OPTIONS")
 
 
+@router.get("/api/hello")
+async def api_hello():
+    return {}
+
+
+@router.api_route("/api/hello", methods=["HEAD", "OPTIONS"])
+async def probe_api_hello():
+    return _probe_response("GET, HEAD, OPTIONS")
+
+
 @router.get("/")
 async def root(
     settings: Settings = Depends(get_settings),
